@@ -1,0 +1,6 @@
+{
+  "name": "CUEGEN AI - Master Prompt Generator",
+  "description": "Intent Understanding Engine and Master Prompt Generator that transforms ideas into expert platform-specific prompts for 18+ AI models.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
