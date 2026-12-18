@@ -78,11 +78,11 @@ export const FeatureShowcase: React.FC<FeatureShowcaseProps> = ({ isDark }) => {
                   </span>
                 </div>
 
-                <h3 className="font-heading font-bold text-xl mb-2 text-slate-800 dark:text-slate-100">
+                <h3 className={`font-heading font-bold text-xl mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
                   {feature.title}
                 </h3>
 
-                <p className={`text-sm leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                <p className={`text-sm leading-relaxed ${isDark ? 'text-slate-200' : 'text-slate-600'}`}>
                   {feature.description}
                 </p>
               </div>

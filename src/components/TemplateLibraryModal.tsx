@@ -37,16 +37,16 @@ export const TemplateLibraryModal: React.FC<TemplateLibraryModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
       <div className={`w-full max-w-4xl p-6 sm:p-8 ${getNeumorphicCardStyle(isDark, false)} relative max-h-[85vh] flex flex-col justify-between`}>
         {/* Close Button */}
-        <button onClick={onClose} className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white">
+        <button onClick={onClose} className={`absolute top-4 right-4 p-2 transition-colors ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'}`}>
           <X className="w-5 h-5" />
         </button>
 
         <div>
           <div className="text-center mb-6">
-            <h3 className="font-heading font-black text-2xl text-slate-900 dark:text-slate-100">
+            <h3 className={`font-heading font-black text-2xl ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Prompt Templates Library
             </h3>
-            <p className={`text-xs mt-1 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+            <p className={`text-xs mt-1 ${isDark ? 'text-slate-200' : 'text-slate-600'}`}>
               Battle-tested prompt architecture blueprints across 6 key domains.
             </p>
           </div>
@@ -61,7 +61,7 @@ export const TemplateLibraryModal: React.FC<TemplateLibraryModalProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className={`w-full pl-10 pr-4 py-2.5 text-xs rounded-xl ${
-                  isDark ? 'bg-[#141820] text-slate-200 border border-slate-800' : 'bg-white text-slate-900 border border-slate-300'
+                  isDark ? 'bg-[#141820] text-slate-100 border border-slate-700 placeholder-slate-400' : 'bg-white text-slate-900 border border-slate-300'
                 }`}
               />
             </div>
@@ -73,7 +73,7 @@ export const TemplateLibraryModal: React.FC<TemplateLibraryModalProps> = ({
                   onClick={() => setSelectedCategory(cat)}
                   className={getNeumorphicButtonStyle(isDark, 'primary', selectedCategory === cat)}
                 >
-                  <span className="text-xs uppercase">{cat}</span>
+                  <span className="text-xs uppercase font-semibold">{cat}</span>
                 </button>
               ))}
             </div>
@@ -89,27 +89,27 @@ export const TemplateLibraryModal: React.FC<TemplateLibraryModalProps> = ({
                   onClose();
                 }}
                 className={`p-4 rounded-2xl border transition-all cursor-pointer group ${
-                  isDark ? 'bg-[#141820] border-slate-800 hover:border-blue-500/60' : 'bg-white border-slate-300 hover:border-blue-500/60'
+                  isDark ? 'bg-[#141820] border-slate-750 hover:border-blue-500/60' : 'bg-white border-slate-300 hover:border-blue-500/60'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/10 text-blue-400">
                     {template.category}
                   </span>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-500 transition-colors" />
+                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-400 transition-colors" />
                 </div>
 
-                <h4 className="font-heading font-bold text-sm mb-1 text-slate-900 dark:text-slate-100 group-hover:text-blue-500 transition-colors">
+                <h4 className={`font-heading font-bold text-sm mb-1 group-hover:text-blue-400 transition-colors ${isDark ? 'text-white' : 'text-slate-900'}`}>
                   {template.title}
                 </h4>
 
-                <p className={`text-xs line-clamp-2 mb-3 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                <p className={`text-xs line-clamp-2 mb-3 ${isDark ? 'text-slate-200' : 'text-slate-600'}`}>
                   {template.description}
                 </p>
 
                 <div className="flex flex-wrap gap-1">
                   {template.tags.map((tag, i) => (
-                    <span key={i} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-700/20 text-slate-400">
+                    <span key={i} className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${isDark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}`}>
                       #{tag}
                     </span>
                   ))}

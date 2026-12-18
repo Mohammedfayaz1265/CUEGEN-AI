@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fb-1",
+    "userName": "Fayaz Mohammed",
+    "userEmail": "fayazmohammed1265@gmail.com",
+    "rating": 5,
+    "experience": "CUEGEN AI is an incredible intent engine. Compiling a single idea into 18 platform-tuned prompts in seconds is revolutionary!",
+    "improvementsRequested": "Keep adding support for future video AI models like Sora 2 and Veo updates.",
+    "timestamp": "2026-08-14T02:15:00.000Z",
+    "likesCount": 14
+  },
+  {
+    "id": "fb-2",
+    "userName": "David Miller",
+    "userEmail": "david.m@ai-innovations.io",
+    "rating": 5,
+    "experience": "The 6-dimension quality audit score and gap discovery helped me spot missing negative constraints right away.",
+    "improvementsRequested": "A quick copy button for individual parameters would be a great bonus.",
+    "timestamp": "2026-08-13T20:30:00.000Z",
+    "likesCount": 9
+  },
+  {
+    "id": "fb-3",
+    "userName": "Elena Rostova",
+    "userEmail": "elena@creativestudio.design",
+    "rating": 5,
+    "experience": "Midjourney v6.1 and FLUX prompt syntax generators are super accurate with camera lens and lighting physics.",
+    "improvementsRequested": "Dark neumorphic aesthetic looks premium!",
+    "timestamp": "2026-08-13T14:45:00.000Z",
+    "likesCount": 12
+  }
+]

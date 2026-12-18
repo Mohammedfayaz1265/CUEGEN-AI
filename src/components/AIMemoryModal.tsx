@@ -36,7 +36,7 @@ export const AIMemoryModal: React.FC<AIMemoryModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
       <div className={`w-full max-w-lg p-6 sm:p-8 ${getNeumorphicCardStyle(isDark, false)} relative max-h-[90vh] overflow-y-auto`}>
-        <button onClick={onClose} className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white">
+        <button onClick={onClose} className={`absolute top-4 right-4 p-2 transition-colors ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'}`}>
           <X className="w-5 h-5" />
         </button>
 
@@ -44,17 +44,17 @@ export const AIMemoryModal: React.FC<AIMemoryModalProps> = ({
           <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-lg">
             <Brain className="w-6 h-6" />
           </div>
-          <h3 className="font-heading font-black text-2xl text-slate-900 dark:text-slate-100">
+          <h3 className={`font-heading font-black text-2xl ${isDark ? 'text-white' : 'text-slate-900'}`}>
             Encrypted AI Memory System
           </h3>
-          <p className={`text-xs mt-1 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+          <p className={`text-xs mt-1 ${isDark ? 'text-slate-200' : 'text-slate-600'}`}>
             Persists brand guidelines, tone, and audience context across all generations.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs font-medium">
           <div>
-            <label className={`block uppercase font-bold tracking-wider mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+            <label className={`block uppercase font-bold tracking-wider mb-1 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
               Preferred Writing Style / Tone
             </label>
             <input
@@ -67,7 +67,7 @@ export const AIMemoryModal: React.FC<AIMemoryModalProps> = ({
           </div>
 
           <div>
-            <label className={`block uppercase font-bold tracking-wider mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+            <label className={`block uppercase font-bold tracking-wider mb-1 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
               Industry Focus
             </label>
             <input
@@ -80,7 +80,7 @@ export const AIMemoryModal: React.FC<AIMemoryModalProps> = ({
           </div>
 
           <div>
-            <label className={`block uppercase font-bold tracking-wider mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+            <label className={`block uppercase font-bold tracking-wider mb-1 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
               Target Audience
             </label>
             <input
@@ -93,7 +93,7 @@ export const AIMemoryModal: React.FC<AIMemoryModalProps> = ({
           </div>
 
           <div>
-            <label className={`block uppercase font-bold tracking-wider mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+            <label className={`block uppercase font-bold tracking-wider mb-1 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
               Brand Colors & Aesthetic
             </label>
             <input
@@ -106,7 +106,7 @@ export const AIMemoryModal: React.FC<AIMemoryModalProps> = ({
           </div>
 
           <div>
-            <label className={`block uppercase font-bold tracking-wider mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+            <label className={`block uppercase font-bold tracking-wider mb-1 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
               Custom Permanent Directives
             </label>
             <textarea

@@ -1,165 +1,120 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, ArrowRight, Zap, ShieldCheck, Cpu, Layers, CheckCircle, Flame } from 'lucide-react';
-import { getNeumorphicCardStyle, getNeumorphicButtonStyle } from '../utils/neumorphicStyles';
+import { Sparkles, ArrowRight, BookOpen, Layers } from 'lucide-react';
+import { getNeumorphicButtonStyle } from '../utils/neumorphicStyles';
 
 interface LandingHeroProps {
   isDark: boolean;
   onStartGenerator: () => void;
-  onOpenVideo: () => void;
   onOpenTemplates: () => void;
 }
 
 export const LandingHero: React.FC<LandingHeroProps> = ({
   isDark,
   onStartGenerator,
-  onOpenVideo,
   onOpenTemplates,
 }) => {
-  // Live user counter simulation
-  const [activeUsers, setActiveUsers] = useState(14298);
-  const [totalPrompts, setTotalPrompts] = useState(1842910);
+  const [activeUsers, setActiveUsers] = useState<number>(1);
+  const [totalUsers, setTotalUsers] = useState<number>(2);
+  const [totalPrompts, setTotalPrompts] = useState<number>(1);
 
+  // Live heartbeat for real-time online counter
   useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveUsers((prev) => prev + Math.floor(Math.random() * 5) - 2);
-      setTotalPrompts((prev) => prev + Math.floor(Math.random() * 3) + 1);
-    }, 3500);
+    let sessionId = sessionStorage.getItem('cuegen_session_id');
+    if (!sessionId) {
+      sessionId = 'sess-' + Date.now() + '-' + Math.random().toString(36).substring(2, 9);
+      sessionStorage.setItem('cuegen_session_id', sessionId);
+    }
+
+    const sendHeartbeat = async () => {
+      try {
+        const res = await fetch('/api/heartbeat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.activeUsers === 'number') setActiveUsers(data.activeUsers);
+          if (typeof data.totalPrompts === 'number') {
+            setTotalPrompts(data.totalPrompts);
+            setTotalUsers(Math.max(2, data.activeUsers + 1));
+          }
+        }
+      } catch {
+        // Fallback
+      }
+    };
+
+    sendHeartbeat();
+    const interval = setInterval(sendHeartbeat, 6000);
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className="relative overflow-hidden py-12 lg:py-20">
-      {/* Background Aurora Orbs */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-full blur-3xl pointer-events-none -z-10 animate-pulse" />
+    <div className="relative min-h-[calc(100vh-140px)] flex flex-col items-center justify-center py-16 px-4 sm:px-6 lg:px-8 overflow-hidden text-center">
+      {/* Subtle Ambient Radial Glows */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-gradient-to-tr from-blue-500/10 via-purple-500/10 to-indigo-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Live Counter Badge */}
-        <div className="flex justify-center mb-6">
-          <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-semibold ${
-            isDark 
-              ? 'bg-[#1a1f28]/80 border-slate-700/60 text-slate-200 shadow-[4px_4px_10px_rgba(10,12,16,0.8),-4px_-4px_10px_rgba(32,38,50,0.6)]'
-              : 'bg-[#e6ecf5]/90 border-white/80 text-slate-700 shadow-[4px_4px_10px_rgba(160,174,196,0.6),-4px_-4px_10px_rgba(255,255,255,0.9)]'
-          }`}>
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-            </span>
-            <span>
-              <strong className="text-emerald-500 font-bold">{activeUsers.toLocaleString()}</strong> Active Prompt Engineers Online
-            </span>
-            <span className="mx-1 text-slate-400">•</span>
-            <span>
-              <strong className="text-blue-500 font-bold">{totalPrompts.toLocaleString()}</strong> Prompts Generated
-            </span>
-          </div>
+      <div className="w-full max-w-4xl mx-auto flex flex-col items-center">
+        {/* Status Pill Badge (Matching Image 1) */}
+        <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-slate-700/60 bg-[#12161f]/80 backdrop-blur-md shadow-sm mb-8 text-xs font-mono text-slate-300">
+          <span className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <strong className="text-white">{activeUsers}</strong> Active User Online
+          </span>
+          <span className="text-slate-600">•</span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-purple-400" />
+            <strong className="text-purple-300">{totalUsers}</strong> Total Users
+          </span>
+          <span className="text-slate-600">•</span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-blue-400" />
+            <strong className="text-blue-300">{totalPrompts}</strong>{' '}
+            {totalPrompts === 1 ? 'Prompt Generated' : 'Prompts Generated'}
+          </span>
         </div>
 
-        {/* Hero Headlines */}
-        <div className="text-center max-w-4xl mx-auto space-y-6">
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-heading font-black tracking-tight leading-none">
-            Transform Raw Ideas Into <br className="hidden sm:inline" />
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500">
-              Master AI Prompts
-            </span>
-          </h1>
+        {/* Hero Title (Matching Image 1) */}
+        <h1 className={`text-4xl sm:text-6xl lg:text-7xl font-heading font-black tracking-tight leading-[1.1] mb-6 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          Transform Raw Ideas
+          <br />
+          Into
+          <br />
+          <span className="bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-500 bg-clip-text text-transparent">
+            Master AI Prompts
+          </span>
+        </h1>
 
-          <p className={`text-lg sm:text-xl font-body max-w-2xl mx-auto leading-relaxed ${
-            isDark ? 'text-slate-300' : 'text-slate-600'
-          }`}>
-            CUEGEN AI is an <strong>Intent Understanding Engine</strong>. It analyzes context, uncovers hidden requirements, ingests multimodal files, and compiles expert prompts tailored for <strong>18+ AI platforms</strong>.
-          </p>
+        {/* Subtitle Description */}
+        <p className={`max-w-2xl text-base sm:text-lg leading-relaxed mb-10 ${isDark ? 'text-slate-200' : 'text-slate-600'}`}>
+          CUEGEN AI is an <strong className={`font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>Intent Understanding Engine</strong>. It analyzes context, uncovers hidden requirements, ingests multimodal files, and compiles expert prompts tailored for <strong className={`font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>18+ AI platforms</strong>.
+        </p>
 
-          {/* CTA Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-            <button
-              onClick={onStartGenerator}
-              className={getNeumorphicButtonStyle(isDark, 'accent')}
-            >
-              <Sparkles className="w-5 h-5 text-amber-300 animate-spin" />
-              <span className="text-base font-bold">Get Started</span>
-              <ArrowRight className="w-5 h-5 ml-1" />
-            </button>
+        {/* Call to Action Buttons (Matching Image 1) */}
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          {/* Primary CTA: Get Started */}
+          <button
+            onClick={onStartGenerator}
+            className="flex items-center gap-2 px-7 py-3.5 rounded-2xl font-bold text-sm text-white bg-blue-600 hover:bg-blue-500 shadow-[0_0_30px_rgba(37,99,235,0.5)] transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+          >
+            <Sparkles className="w-4 h-4 text-amber-300" />
+            <span>Get Started</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
 
-            <button
-              onClick={onOpenTemplates}
-              className={getNeumorphicButtonStyle(isDark, 'primary')}
-            >
-              <Layers className="w-4 h-4 text-emerald-400" />
-              <span>Explore Templates</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Tactile Preview Card Showcase */}
-        <div className="mt-14 max-w-4xl mx-auto">
-          <div className={`p-6 sm:p-8 ${getNeumorphicCardStyle(isDark, false)}`}>
-            <div className="flex items-center justify-between pb-4 border-b border-slate-700/20 mb-6">
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-red-400" />
-                <div className="w-3 h-3 rounded-full bg-amber-400" />
-                <div className="w-3 h-3 rounded-full bg-emerald-400" />
-                <span className={`text-xs font-mono font-medium ml-2 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                  CUEGEN Intent Compiler v3.0 • 18 Target AI Architectures
-                </span>
-              </div>
-              <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30 flex items-center gap-1">
-                <Flame className="w-3.5 h-3.5" /> 98.4% Quality Score
-              </span>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* User Input Column */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className={`text-xs uppercase tracking-wider font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                    1. Unstructured User Idea
-                  </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 font-mono">Input: Text + PDF</span>
-                </div>
-                <div className={`p-4 rounded-xl text-sm italic font-body ${
-                  isDark ? 'bg-[#141820] text-slate-300 border border-slate-800' : 'bg-[#d8e0ed] text-slate-700 border border-slate-300/60'
-                }`}>
-                  "Create a viral marketing campaign for our new React SaaS product launch targeting founders and CTOs..."
-                </div>
-              </div>
-
-              {/* CUEGEN Output Column */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className={`text-xs uppercase tracking-wider font-bold ${isDark ? 'text-blue-400' : 'text-blue-600'}`}>
-                    2. Compiled Master Prompt
-                  </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono">18 Platform Prompts</span>
-                </div>
-                <div className={`p-4 rounded-xl text-xs font-mono space-y-1.5 ${
-                  isDark ? 'bg-[#12161e] text-blue-300 border border-blue-500/30' : 'bg-white text-slate-800 border border-blue-200'
-                }`}>
-                  <p className="font-bold text-indigo-400">[ROLE]: Lead SaaS Growth Strategist & Copywriter</p>
-                  <p><span className="text-emerald-400">[CONTEXT]:</span> High-converting B2B SaaS launch pipeline.</p>
-                  <p><span className="text-amber-400">[CONSTRAINTS]:</span> Zero jargon, explicit viral hooks, platform specific syntax tags.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Feature Badges */}
-        <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-          {[
-            { icon: Cpu, title: 'Deep Intent Engine', desc: 'Discovers missing specs' },
-            { icon: Layers, title: '18 AI Platforms', desc: 'ChatGPT, Claude, Midjourney' },
-            { icon: ShieldCheck, title: 'Quality Scoring', desc: '6-dimensional audit' },
-            { icon: Zap, title: 'Multimodal Files', desc: 'Code, Images, PDF, Audio' },
-          ].map((item, idx) => (
-            <div
-              key={idx}
-              className={`p-4 text-center ${getNeumorphicCardStyle(isDark, true)}`}
-            >
-              <item.icon className="w-6 h-6 mx-auto mb-2 text-blue-500" />
-              <h4 className="font-heading font-bold text-sm mb-1">{item.title}</h4>
-              <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{item.desc}</p>
-            </div>
-          ))}
+          {/* Secondary CTA: Explore Templates */}
+          <button
+            onClick={onOpenTemplates}
+            className={`flex items-center gap-2 px-6 py-3.5 rounded-2xl font-bold text-sm transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer border ${
+              isDark
+                ? 'bg-[#151922] hover:bg-[#202634] text-slate-200 border-slate-700/80'
+                : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300 shadow-sm'
+            }`}
+          >
+            <Layers className="w-4 h-4 text-emerald-400" />
+            <span>Explore Templates</span>
+          </button>
         </div>
       </div>
     </div>

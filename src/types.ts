@@ -66,6 +66,18 @@ export interface PromptGenerationResult {
   quality: QualityMetrics;
   suggestedImprovements: string[];
   isFavorite?: boolean;
+  userEmail?: string;
+}
+
+export interface UserFeedback {
+  id: string;
+  userName: string;
+  userEmail: string;
+  rating: number; // 1 to 5
+  experience: string;
+  improvementsRequested: string;
+  timestamp: string;
+  likesCount?: number;
 }
 
 export interface UserProfile {
@@ -73,6 +85,8 @@ export interface UserProfile {
   email: string;
   phone: string;
   loggedInAt: string;
+  uid?: string;
+  photoURL?: string;
 }
 
 export interface AIMemory {

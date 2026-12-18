@@ -42,15 +42,15 @@ export const PromptSandbox: React.FC<PromptSandboxProps> = ({
           <div className="flex items-center gap-2">
             <Sliders className="w-6 h-6 text-purple-500" />
             <div>
-              <h3 className="font-heading font-bold text-lg text-slate-900 dark:text-slate-100">
+              <h3 className={`font-heading font-bold text-lg ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 A/B Prompt Comparison Sandbox
               </h3>
-              <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+              <p className={`text-xs ${isDark ? 'text-slate-200' : 'text-slate-600'}`}>
                 Compare Master Prompt variations side-by-side to evaluate prompt structure diffs.
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-white">
+          <button onClick={onClose} className={`p-2 transition-colors ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'}`}>
             <X className="w-5 h-5" />
           </button>
         </div>

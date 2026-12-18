@@ -63,7 +63,15 @@ export const PromptAssistantChat: React.FC<PromptAssistantChatProps> = ({
         }),
       });
 
-      const data = await response.json();
+      const contentType = response.headers.get('content-type');
+      let data: any = {};
+      if (contentType && contentType.includes('application/json')) {
+        data = await response.json();
+      } else {
+        const text = await response.text();
+        throw new Error(`Server error (${response.status}): ${text.substring(0, 100)}`);
+      }
+
       if (!response.ok) throw new Error(data.error || 'Assistant error');
 
       const assistantMsg: ChatAssistantMessage = {
@@ -87,17 +95,17 @@ export const PromptAssistantChat: React.FC<PromptAssistantChatProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-700/20">
           <div className="flex items-center gap-2">
-            <Bot className="w-6 h-6 text-blue-500" />
+            <Bot className="w-6 h-6 text-blue-400" />
             <div>
-              <h3 className="font-heading font-bold text-lg text-slate-900 dark:text-slate-100">
+              <h3 className={`font-heading font-bold text-lg ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 Interactive Prompt Advisor
               </h3>
-              <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+              <p className={`text-xs ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                 Ask questions or request real-time modifications.
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-white">
+          <button onClick={onClose} className={`p-2 transition-colors ${isDark ? 'text-slate-300 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -119,15 +127,15 @@ export const PromptAssistantChat: React.FC<PromptAssistantChatProps> = ({
                   msg.sender === 'user'
                     ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-br-none'
                     : isDark
-                    ? 'bg-[#141820] text-slate-200 border border-slate-800 rounded-bl-none'
-                    : 'bg-[#d8e0ed] text-slate-900 border border-slate-300 rounded-bl-none'
+                    ? 'bg-[#141820] text-slate-100 border border-slate-750 rounded-bl-none shadow-sm'
+                    : 'bg-[#d8e0ed] text-slate-900 border border-slate-300 rounded-bl-none shadow-sm'
                 }`}
               >
                 <p>{msg.text}</p>
                 {msg.sender === 'assistant' && (
                   <button
                     onClick={() => onApplyUpdate(msg.text)}
-                    className="mt-2 text-[10px] text-blue-400 hover:underline flex items-center gap-1 font-bold"
+                    className="mt-2 text-[11px] text-blue-400 hover:text-blue-300 flex items-center gap-1 font-bold transition-colors"
                   >
                     <Sparkles className="w-3 h-3" /> Apply To Master Prompt
                   </button>

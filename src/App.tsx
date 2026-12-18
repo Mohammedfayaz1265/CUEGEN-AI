@@ -1,19 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
+import { AppSidebar } from './components/AppSidebar';
 import { LandingHero } from './components/LandingHero';
 import { FeatureShowcase } from './components/FeatureShowcase';
 import { PlatformShowcase } from './components/PlatformShowcase';
 import { PromptStudio } from './components/PromptStudio';
 import { OutputPanel } from './components/OutputPanel';
 import { AuthModal } from './components/AuthModal';
-import { AIMemoryModal } from './components/AIMemoryModal';
 import { SidebarHistory } from './components/SidebarHistory';
 import { TemplateLibraryModal } from './components/TemplateLibraryModal';
+import { PlatformsModal } from './components/PlatformsModal';
+import { FeedbackModal } from './components/FeedbackModal';
 import { PromptAssistantChat } from './components/PromptAssistantChat';
 import { PromptSandbox } from './components/PromptSandbox';
-import { VideoModal } from './components/VideoModal';
 import { Toast } from './components/Toast';
+import { FeedbackSection } from './components/FeedbackSection';
 import { UserProfile, AIMemory, PromptGenerationResult, AttachedFile } from './types';
+import { auth, logOutFirebase, mapFirebaseUser, testFirestoreConnection } from './lib/firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 
 export default function App() {
   const [isDark, setIsDark] = useState<boolean>(true);
@@ -54,14 +58,15 @@ export default function App() {
         };
   });
 
-  // Modals & Drawers State
+  // Interactive Sidebar & Modals State
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [isMemoryOpen, setIsMemoryOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
+  const [isPlatformsOpen, setIsPlatformsOpen] = useState(false);
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   const [isSandboxOpen, setIsSandboxOpen] = useState(false);
-  const [isVideoOpen, setIsVideoOpen] = useState(false);
 
   // Toast Notification State
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -78,6 +83,63 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('cuegen_memory', JSON.stringify(userMemory));
   }, [userMemory]);
+
+  // Sync background color and dark class with document
+  useEffect(() => {
+    const bg = isDark ? '#141820' : '#e2e8f2';
+    document.documentElement.style.backgroundColor = bg;
+    document.body.style.backgroundColor = bg;
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDark]);
+
+  // Test Firestore connection on boot
+  useEffect(() => {
+    testFirestoreConnection();
+  }, []);
+
+  // Listen to Firebase Auth state changes
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
+      if (fbUser) {
+        const mapped = mapFirebaseUser(fbUser);
+        const stored = localStorage.getItem('cuegen_user');
+        let fullProfile = mapped;
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            fullProfile = {
+              ...mapped,
+              phone: parsed.phone || mapped.phone,
+              name: parsed.name || mapped.name,
+            };
+          } catch {
+            // Keep mapped
+          }
+        }
+        setUser(fullProfile);
+        localStorage.setItem('cuegen_user', JSON.stringify(fullProfile));
+      }
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Compute user-scoped saved prompts
+  const userPrompts = user
+    ? savedPrompts.filter((p) => p.userEmail === user.email)
+    : savedPrompts;
+
+  // New Chat Handler
+  const handleNewChat = () => {
+    setUserQuery('');
+    setAttachedFiles([]);
+    setCurrentResult(null);
+    setActiveTab('studio');
+    showToast('New prompt session started.', 'success');
+  };
 
   // Primary Prompt Generation Handler
   const handleGeneratePrompt = async () => {
@@ -111,12 +173,23 @@ export default function App() {
       clearInterval(stageInterval);
       setGenerationStage(5);
 
-      const data = await response.json();
+      const contentType = response.headers.get('content-type');
+      let data: any = {};
+      if (contentType && contentType.includes('application/json')) {
+        data = await response.json();
+      } else {
+        const text = await response.text();
+        throw new Error(`Server returned non-JSON response (${response.status}). ${text.substring(0, 100)}`);
+      }
+
       if (!response.ok) {
         throw new Error(data.error || 'Failed to generate prompt');
       }
 
-      const newResult: PromptGenerationResult = data;
+      const newResult: PromptGenerationResult = {
+        ...data,
+        userEmail: user ? user.email : undefined,
+      };
       setCurrentResult(newResult);
       setSavedPrompts((prev) => [newResult, ...prev]);
 
@@ -145,7 +218,15 @@ export default function App() {
         }),
       });
 
-      const updated = await response.json();
+      const contentType = response.headers.get('content-type');
+      let updated: any = {};
+      if (contentType && contentType.includes('application/json')) {
+        updated = await response.json();
+      } else {
+        const text = await response.text();
+        throw new Error(`Server returned non-JSON response (${response.status}). ${text.substring(0, 100)}`);
+      }
+
       if (!response.ok) throw new Error(updated.error || 'Refinement failed');
 
       setCurrentResult(updated);
@@ -181,22 +262,55 @@ export default function App() {
     showToast('Prompt library history cleared.', 'success');
   };
 
+  // Handle Logout
+  const handleLogout = async () => {
+    try {
+      await logOutFirebase();
+    } catch (e) {
+      console.warn('Firebase logout warning:', e);
+    }
+    localStorage.removeItem('cuegen_user');
+    setUser(null);
+    showToast('Logged out successfully.', 'success');
+  };
+
   return (
-    <div className={`min-h-screen font-body transition-colors duration-200 ${
-      isDark ? 'bg-[#171b22] text-slate-100' : 'bg-[#e0e5ec] text-[#44475a]'
-    }`}>
-      {/* Header Bar */}
+    <div
+      className={`min-h-screen w-full max-w-full overflow-x-hidden font-body transition-colors duration-200 ${
+        isDark ? 'bg-[#141820] text-slate-100' : 'bg-[#e2e8f2] text-slate-800'
+      }`}
+    >
+      {/* Clean Header Bar (Without Redundant New Chat or History buttons) */}
       <Header
         isDark={isDark}
         onToggleTheme={() => setIsDark(!isDark)}
         user={user}
         onOpenAuth={() => setIsAuthOpen(true)}
-        onOpenMemory={() => setIsMemoryOpen(true)}
-        onOpenHistory={() => setIsHistoryOpen(true)}
-        onOpenTemplates={() => setIsTemplatesOpen(true)}
+        onLogout={handleLogout}
+        onToggleSidebar={() => setIsSidebarOpen(true)}
         activeTab={activeTab}
         onChangeTab={setActiveTab}
-        savedCount={savedPrompts.length}
+      />
+
+      {/* Interactive Collapsible Navigation Sidebar */}
+      <AppSidebar
+        isOpen={isSidebarOpen}
+        isDark={isDark}
+        onClose={() => setIsSidebarOpen(false)}
+        onNewChat={handleNewChat}
+        onOpenHistory={() => setIsHistoryOpen(true)}
+        onOpenTemplates={() => setIsTemplatesOpen(true)}
+        onOpenPlatforms={() => setIsPlatformsOpen(true)}
+        onOpenFeedback={() => setIsFeedbackOpen(true)}
+        recentPrompts={userPrompts}
+        onSelectPrompt={(p) => {
+          setCurrentResult(p);
+          setUserQuery(p.userQuery);
+          setActiveTab('studio');
+        }}
+        user={user}
+        onOpenAuth={() => setIsAuthOpen(true)}
+        onLogout={handleLogout}
       />
 
       {/* Main Content Area */}
@@ -206,15 +320,17 @@ export default function App() {
             <LandingHero
               isDark={isDark}
               onStartGenerator={() => setActiveTab('studio')}
-              onOpenVideo={() => setIsVideoOpen(true)}
               onOpenTemplates={() => setIsTemplatesOpen(true)}
             />
             <FeatureShowcase isDark={isDark} />
-            <PlatformShowcase isDark={isDark} onSelectPlatform={() => setActiveTab('studio')} />
+            <PlatformShowcase
+              isDark={isDark}
+              onSelectPlatform={() => setIsPlatformsOpen(true)}
+            />
           </>
         ) : (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-10">
-            {/* Studio Input Area */}
+            {/* Studio Input Area with Full Paste & Drag/Drop Image Attachment */}
             <PromptStudio
               isDark={isDark}
               userQuery={userQuery}
@@ -243,12 +359,26 @@ export default function App() {
             )}
           </div>
         )}
+
+        {/* Global Feedback & Community Experience Section */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+          <FeedbackSection
+            isDark={isDark}
+            user={user}
+            onShowToast={showToast}
+            onOpenAuth={() => setIsAuthOpen(true)}
+          />
+        </div>
       </main>
 
       {/* Footer */}
-      <footer className={`py-8 border-t text-center text-xs ${
-        isDark ? 'bg-[#13161c] border-slate-800/80 text-slate-500' : 'bg-[#e0e5ec] border-[#a3b1c6]/40 text-[#44475a]'
-      }`}>
+      <footer
+        className={`py-8 border-t text-center text-xs ${
+          isDark
+            ? 'bg-[#10131a] border-slate-800/80 text-slate-500'
+            : 'bg-[#d8e0ed] border-slate-300 text-slate-600'
+        }`}
+      >
         <p>
           CUEGEN AI © {new Date().getFullYear()} • Intent Understanding Engine & Master Prompt Compiler
         </p>
@@ -266,32 +396,13 @@ export default function App() {
         onShowToast={showToast}
       />
 
-      <AIMemoryModal
-        isOpen={isMemoryOpen}
-        isDark={isDark}
-        onClose={() => setIsMemoryOpen(false)}
-        memory={userMemory}
-        onSaveMemory={(m) => setUserMemory(m)}
-        onClearMemory={() => {
-          setUserMemory({
-            writingStyle: '',
-            brandColors: '',
-            targetAudience: '',
-            industryFocus: '',
-            preferredPlatforms: [],
-            outputFormatPreference: '',
-            customInstructions: '',
-          });
-          showToast('AI Memory reset.', 'success');
-        }}
-        onShowToast={showToast}
-      />
-
       <SidebarHistory
         isOpen={isHistoryOpen}
         isDark={isDark}
         onClose={() => setIsHistoryOpen(false)}
-        savedPrompts={savedPrompts}
+        savedPrompts={userPrompts}
+        user={user}
+        onOpenAuth={() => setIsAuthOpen(true)}
         onSelectPrompt={(p) => {
           setCurrentResult(p);
           setUserQuery(p.userQuery);
@@ -302,6 +413,7 @@ export default function App() {
         onClearAll={handleClearHistory}
       />
 
+      {/* Prompt Templates Library Modal */}
       <TemplateLibraryModal
         isOpen={isTemplatesOpen}
         isDark={isDark}
@@ -311,6 +423,28 @@ export default function App() {
           setActiveTab('studio');
           showToast('Template loaded into Prompt Studio!', 'success');
         }}
+      />
+
+      {/* 18+ AI Platform Ecosystems Dedicated Modal */}
+      <PlatformsModal
+        isOpen={isPlatformsOpen}
+        isDark={isDark}
+        onClose={() => setIsPlatformsOpen(false)}
+        onShowToast={showToast}
+        onSelectPlatform={() => {
+          setIsPlatformsOpen(false);
+          setActiveTab('studio');
+        }}
+      />
+
+      {/* Community Experience & Feedback Dedicated Modal */}
+      <FeedbackModal
+        isOpen={isFeedbackOpen}
+        isDark={isDark}
+        onClose={() => setIsFeedbackOpen(false)}
+        user={user}
+        onShowToast={showToast}
+        onOpenAuth={() => setIsAuthOpen(true)}
       />
 
       <PromptAssistantChat
@@ -330,12 +464,6 @@ export default function App() {
         onClose={() => setIsSandboxOpen(false)}
         currentResult={currentResult}
         onShowToast={showToast}
-      />
-
-      <VideoModal
-        isOpen={isVideoOpen}
-        isDark={isDark}
-        onClose={() => setIsVideoOpen(false)}
       />
 
       {toast && (

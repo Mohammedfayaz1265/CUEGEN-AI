@@ -26,7 +26,7 @@ export const PlatformShowcase: React.FC<PlatformShowcaseProps> = ({ isDark, onSe
     : AI_PLATFORMS.filter((p) => p.category === selectedCategory);
 
   return (
-    <section className="py-16">
+    <section id="platforms-section" className="py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-10">
           <h2 className="text-3xl sm:text-4xl font-heading font-black tracking-tight mb-3">
@@ -72,10 +72,10 @@ export const PlatformShowcase: React.FC<PlatformShowcaseProps> = ({ isDark, onSe
                       {platform.name.charAt(0)}
                     </div>
                     <div>
-                      <h4 className="font-heading font-bold text-base text-slate-900 dark:text-slate-100 group-hover:text-blue-500 transition-colors">
+                      <h4 className={`font-heading font-bold text-base group-hover:text-blue-500 transition-colors ${isDark ? 'text-white' : 'text-slate-900'}`}>
                         {platform.name}
                       </h4>
-                      <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      <p className={`text-xs ${isDark ? 'text-slate-300' : 'text-slate-500'}`}>
                         {platform.company}
                       </p>
                     </div>

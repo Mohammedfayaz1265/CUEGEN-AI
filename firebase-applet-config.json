@@ -1,0 +1,10 @@
+{
+  "projectId": "cuegen-ai",
+  "appId": "1:1009578875660:web:62f3b75d8c70116f080729",
+  "apiKey": "AIzaSyBEUr-S1lKpqYM8F9_1CjxeHumSTSThsQ8",
+  "authDomain": "cuegen-ai.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "cuegen-ai.firebasestorage.app",
+  "messagingSenderId": "1009578875660",
+  "measurementId": "G-TJQFXTMZK5"
+}

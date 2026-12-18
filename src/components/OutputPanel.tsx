@@ -132,7 +132,7 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-heading font-black text-xl text-slate-900 dark:text-slate-100">
+              <h3 className={`font-heading font-black text-xl ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 Generated Master Prompt
               </h3>
               <button
@@ -145,8 +145,8 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
                 <Star className={`w-5 h-5 ${result.isFavorite ? 'fill-amber-400' : ''}`} />
               </button>
             </div>
-            <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              Intent Score: <strong className="text-emerald-500 font-bold">{result.quality.overallScore}%</strong> • 18 Platform Compilations Ready
+            <p className={`text-xs ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+              Intent Score: <strong className="text-emerald-400 font-bold">{result.quality.overallScore}%</strong> • 18 Platform Compilations Ready
             </p>
           </div>
         </div>
@@ -204,7 +204,7 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
               onClick={() => setActiveTab(tab.id as any)}
               className={getNeumorphicButtonStyle(isDark, 'primary', isActive)}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-blue-500' : 'text-slate-400'}`} />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-blue-400' : isDark ? 'text-slate-300' : 'text-slate-600'}`} />
               <span>{tab.label}</span>
             </button>
           );
@@ -217,7 +217,7 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
           <div className={`p-6 sm:p-8 ${getNeumorphicCardStyle(isDark, false)} relative`}>
             <div className="flex items-center justify-between pb-4 border-b border-slate-700/20 mb-4">
               <div className="flex items-center gap-2">
-                <span className="text-xs uppercase font-bold font-mono tracking-wider text-blue-500">
+                <span className="text-xs uppercase font-bold font-mono tracking-wider text-blue-400">
                   Universal Structured Architecture
                 </span>
               </div>
@@ -244,15 +244,15 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
               <div className={`p-4 rounded-xl text-xs font-mono ${
                 isDark ? 'bg-[#13161c] border border-slate-800/80 shadow-[inset_5px_5px_10px_#0a0c0f,inset_-5px_-5px_10px_#1c2029]' : 'bg-[#e0e5ec] text-[#44475a] border border-[#a3b1c6]/30 shadow-[inset_5px_5px_10px_#a3b1c6,inset_-5px_-5px_10px_#ffffff]'
               }`}>
-                <span className="text-blue-500 font-bold block mb-1">[ROLE SPECIFICATION]</span>
-                <p className={isDark ? 'text-slate-300' : 'text-[#44475a]'}>{result.masterPrompt.role}</p>
+                <span className="text-blue-400 font-bold block mb-1">[ROLE SPECIFICATION]</span>
+                <p className={isDark ? 'text-slate-200' : 'text-[#44475a]'}>{result.masterPrompt.role}</p>
               </div>
 
               <div className={`p-4 rounded-xl text-xs font-mono ${
                 isDark ? 'bg-[#13161c] border border-slate-800/80 shadow-[inset_5px_5px_10px_#0a0c0f,inset_-5px_-5px_10px_#1c2029]' : 'bg-[#e0e5ec] text-[#44475a] border border-[#a3b1c6]/30 shadow-[inset_5px_5px_10px_#a3b1c6,inset_-5px_-5px_10px_#ffffff]'
               }`}>
-                <span className="text-purple-500 font-bold block mb-1">[CONTEXT & GOALS]</span>
-                <p className={isDark ? 'text-slate-300' : 'text-[#44475a]'}>{result.masterPrompt.context}</p>
+                <span className="text-purple-400 font-bold block mb-1">[CONTEXT & GOALS]</span>
+                <p className={isDark ? 'text-slate-200' : 'text-[#44475a]'}>{result.masterPrompt.context}</p>
               </div>
             </div>
 
@@ -260,7 +260,7 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
             <div className="relative">
               <pre className={`p-5 rounded-2xl text-xs sm:text-sm font-mono whitespace-pre-wrap leading-relaxed overflow-x-auto ${
                 isDark
-                  ? 'bg-[#12161e] text-blue-300 border border-slate-800/80 shadow-[inset_6px_6px_12px_#0a0c0f,inset_-6px_-6px_12px_#1c2029]'
+                  ? 'bg-[#12161e] text-blue-200 border border-slate-800/80 shadow-[inset_6px_6px_12px_#0a0c0f,inset_-6px_-6px_12px_#1c2029]'
                   : 'bg-[#e0e5ec] text-[#44475a] border border-[#a3b1c6]/40 shadow-[inset_6px_6px_12px_#a3b1c6,inset_-6px_-6px_12px_#ffffff]'
               }`}>
                 {result.masterPrompt.fullRawPrompt}
@@ -270,8 +270,8 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
 
           {/* Quick Refine Bar */}
           <div className={`p-5 ${getNeumorphicCardStyle(isDark, false)}`}>
-            <h4 className="font-heading font-bold text-sm mb-2 text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <RefreshCw className="w-4 h-4 text-blue-500" />
+            <h4 className={`font-heading font-bold text-sm mb-2 flex items-center gap-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <RefreshCw className="w-4 h-4 text-blue-400" />
               Quick Refine Master Prompt
             </h4>
             <form onSubmit={handleRefineSubmit} className="flex gap-2">
@@ -311,7 +311,7 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
                 </button>
               ))}
             </div>
-            <span className={`text-xs font-mono ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+            <span className={`text-xs font-mono font-medium ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
               Showing {filteredPlatforms.length} platform prompts
             </span>
           </div>
@@ -332,10 +332,10 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
                           {p.platformName.charAt(0)}
                         </div>
                         <div>
-                          <h4 className="font-heading font-bold text-sm text-slate-900 dark:text-slate-100">
+                          <h4 className={`font-heading font-bold text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>
                             {p.platformName}
                           </h4>
-                          <span className="text-[10px] uppercase font-mono text-slate-400">
+                          <span className={`text-[10px] uppercase font-mono font-semibold ${isDark ? 'text-slate-300' : 'text-slate-500'}`}>
                             {p.category}
                           </span>
                         </div>
@@ -347,21 +347,21 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
                         title="Copy Prompt"
                       >
                         {copiedId === p.platformId ? (
-                          <Check className="w-4 h-4 text-emerald-500" />
+                          <Check className="w-4 h-4 text-emerald-400" />
                         ) : (
-                          <Copy className="w-4 h-4 text-slate-400" />
+                          <Copy className={`w-4 h-4 ${isDark ? 'text-slate-300' : 'text-slate-500'}`} />
                         )}
                       </button>
                     </div>
 
                     <pre className={`p-3.5 rounded-xl text-xs font-mono whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto ${
-                      isDark ? 'bg-[#12161e] text-slate-200 border border-slate-800' : 'bg-white text-slate-800 border border-slate-200'
+                      isDark ? 'bg-[#12161e] text-slate-100 border border-slate-800' : 'bg-white text-slate-800 border border-slate-200'
                     }`}>
                       {p.formattedPrompt}
                     </pre>
                   </div>
 
-                  <div className="mt-3 pt-2 text-[11px] font-mono text-slate-400 flex items-center justify-between">
+                  <div className={`mt-3 pt-2 text-[11px] font-mono flex items-center justify-between ${isDark ? 'text-slate-300' : 'text-slate-500'}`}>
                     <span>{p.tuningExplanation}</span>
                   </div>
                 </div>
@@ -376,18 +376,18 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
         <div className={`p-6 sm:p-8 ${getNeumorphicCardStyle(isDark, false)} space-y-6`}>
           <div className="flex items-center justify-between pb-4 border-b border-slate-700/20">
             <div>
-              <h3 className="font-heading font-black text-2xl text-slate-900 dark:text-slate-100">
+              <h3 className={`font-heading font-black text-2xl ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 6-Dimension Quality Score
               </h3>
-              <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+              <p className={`text-xs ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                 Evaluated by CUEGEN Prompt Engineering Neural Heuristics.
               </p>
             </div>
             <div className="text-right">
-              <span className="text-3xl font-black font-heading text-emerald-500">
+              <span className="text-3xl font-black font-heading text-emerald-400">
                 {result.quality.overallScore}%
               </span>
-              <p className="text-[10px] uppercase tracking-wider text-slate-400">Overall Score</p>
+              <p className={`text-[10px] uppercase tracking-wider font-semibold ${isDark ? 'text-slate-300' : 'text-slate-500'}`}>Overall Score</p>
             </div>
           </div>
 
@@ -402,8 +402,8 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
             ].map((metric, idx) => (
               <div key={idx} className="space-y-1.5">
                 <div className="flex justify-between text-xs font-bold">
-                  <span className={isDark ? 'text-slate-300' : 'text-slate-700'}>{metric.label}</span>
-                  <span className="text-blue-500 font-mono">{metric.score}%</span>
+                  <span className={isDark ? 'text-slate-100' : 'text-slate-700'}>{metric.label}</span>
+                  <span className="text-blue-400 font-mono">{metric.score}%</span>
                 </div>
                 <div className={`w-full h-3 rounded-full overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`}>
                   <div
@@ -421,39 +421,39 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
       {activeTab === 'improvements' && (
         <div className={`p-6 sm:p-8 ${getNeumorphicCardStyle(isDark, false)} space-y-6`}>
           <div className="pb-4 border-b border-slate-700/20">
-            <h3 className="font-heading font-black text-2xl text-slate-900 dark:text-slate-100">
+            <h3 className={`font-heading font-black text-2xl ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Deep Intent & Gap Discovery
             </h3>
-            <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+            <p className={`text-xs ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
               Hidden requirements detected by CUEGEN Intent Understanding Engine.
             </p>
           </div>
 
           <div className="grid sm:grid-cols-3 gap-4">
-            <div className={`p-4 rounded-xl text-xs ${isDark ? 'bg-[#141820]' : 'bg-[#d8e0ed]'}`}>
-              <span className="text-slate-400 font-bold block uppercase mb-1">Content Type</span>
+            <div className={`p-4 rounded-xl text-xs ${isDark ? 'bg-[#141820] border border-slate-800' : 'bg-[#d8e0ed]'}`}>
+              <span className={`font-bold block uppercase mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>Content Type</span>
               <span className="text-blue-400 font-mono font-bold uppercase">{result.intent.contentType}</span>
             </div>
-            <div className={`p-4 rounded-xl text-xs ${isDark ? 'bg-[#141820]' : 'bg-[#d8e0ed]'}`}>
-              <span className="text-slate-400 font-bold block uppercase mb-1">Tone Analysis</span>
+            <div className={`p-4 rounded-xl text-xs ${isDark ? 'bg-[#141820] border border-slate-800' : 'bg-[#d8e0ed]'}`}>
+              <span className={`font-bold block uppercase mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>Tone Analysis</span>
               <span className="text-purple-400 font-mono font-bold uppercase">{result.intent.tone}</span>
             </div>
-            <div className={`p-4 rounded-xl text-xs ${isDark ? 'bg-[#141820]' : 'bg-[#d8e0ed]'}`}>
-              <span className="text-slate-400 font-bold block uppercase mb-1">Primary Goal</span>
+            <div className={`p-4 rounded-xl text-xs ${isDark ? 'bg-[#141820] border border-slate-800' : 'bg-[#d8e0ed]'}`}>
+              <span className={`font-bold block uppercase mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>Primary Goal</span>
               <span className="text-emerald-400 font-mono font-bold truncate block">{result.intent.primaryGoal}</span>
             </div>
           </div>
 
           {/* Suggested Improvements List */}
           <div className="space-y-3">
-            <h4 className="font-heading font-bold text-sm text-slate-900 dark:text-slate-100">
+            <h4 className={`font-heading font-bold text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Actionable Gap Enhancements
             </h4>
             {result.suggestedImprovements?.map((imp, idx) => (
               <div
                 key={idx}
                 className={`p-3.5 rounded-xl border text-xs flex items-center justify-between gap-3 ${
-                  isDark ? 'bg-[#151921] border-slate-700/60 text-slate-200' : 'bg-white border-slate-200 text-slate-800'
+                  isDark ? 'bg-[#151921] border-slate-750 text-slate-100' : 'bg-white border-slate-200 text-slate-800'
                 }`}
               >
                 <div className="flex items-center gap-2">
